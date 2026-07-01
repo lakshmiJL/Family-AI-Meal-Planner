@@ -1,0 +1,291 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Lora", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Custom styles for high quality UI */
+@layer base {
+  body {
+    background-color: #FAF6F0; /* Soft warm sand cream */
+    color: #2D221E; /* Rich cacao charcoal */
+    @apply font-sans transition-colors duration-300 overflow-x-hidden;
+  }
+}
+
+.dark body {
+  background-color: #161210; /* Elegant organic espresso */
+  color: #F5EDE3; /* Warm soft cream text */
+}
+
+/* Elegant Dot-Matrix Background Backdrop with organic tone dots */
+.cyber-grid {
+  background-size: 24px 24px;
+  background-image: radial-gradient(circle, rgba(168, 142, 125, 0.12) 1px, transparent 1px);
+}
+
+.dark .cyber-grid {
+  background-size: 24px 24px;
+  background-image: radial-gradient(circle, rgba(245, 237, 227, 0.06) 1px, transparent 1px);
+}
+
+/* Glassmorphism utility classes customized for Boho-chic warmth */
+.glass {
+  background: rgba(254, 253, 251, 0.85);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(217, 116, 85, 0.15); /* Terracotta tint border */
+}
+
+.dark .glass {
+  background: rgba(28, 21, 18, 0.82);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(245, 237, 227, 0.1);
+}
+
+.glass-card {
+  background: rgba(254, 253, 251, 0.7);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(217, 116, 85, 0.1);
+  box-shadow: 0 12px 40px 0 rgba(45, 34, 30, 0.05);
+}
+
+.dark .glass-card {
+  background: rgba(35, 27, 24, 0.72);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(245, 237, 227, 0.08);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* Glass Contrast Optimization Overrides to force bright, highly visible typography */
+.glass h1, .glass-card h1, .glass h2, .glass-card h2, .glass h3, .glass-card h3 {
+  @apply tracking-tight font-extrabold;
+  color: #2D221E;
+}
+.dark .glass h1, .dark .glass-card h1, .dark .glass h2, .dark .glass-card h2, .dark .glass h3, .dark .glass-card h3 {
+  color: #F5EDE3;
+}
+
+.glass p, .glass-card p {
+  @apply font-medium leading-relaxed;
+  color: #4D3D36; /* Soft warm coffee color */
+}
+.dark .glass p, .dark .glass-card p {
+  color: #E2D7CC;
+}
+
+.glass span, .glass-card span {
+  @apply font-semibold;
+}
+
+/* Bright visible helper classes for subtle texts */
+.text-glass-muted {
+  @apply font-semibold;
+  color: #614D43;
+}
+.dark .text-glass-muted {
+  color: #CBB9AE;
+}
+
+.text-glass-subtle {
+  @apply font-bold;
+  color: #4D3D36;
+}
+.dark .text-glass-subtle {
+  color: #E2D7CC;
+}
+
+/* Elegant Modern Premium Palette (Organic Healthy Tones, No Cyberpunk Text Shadows) */
+.text-glow-cyan {
+  color: #C85A3C !important; /* Beautiful Rich Terracotta */
+  text-shadow: none !important;
+}
+
+.dark .text-glow-cyan {
+  color: #E88368 !important; /* Soft Warm Clay */
+  text-shadow: none !important;
+}
+
+.text-glow-emerald {
+  color: #6C8471 !important; /* Soft Organic Sage Green */
+  text-shadow: none !important;
+}
+
+.dark .text-glow-emerald {
+  color: #9AB49F !important; /* Pale Sage Green */
+  text-shadow: none !important;
+}
+
+.text-glow-indigo {
+  color: #BE6A52 !important; /* Warm Sienna Dusty Clay */
+  text-shadow: none !important;
+}
+
+.dark .text-glow-indigo {
+  color: #E09783 !important; /* Pale Warm Rose-Clay */
+  text-shadow: none !important;
+}
+
+.text-glow-rose {
+  color: #B24E38 !important; /* Deep Burnt Copper */
+  text-shadow: none !important;
+}
+
+.dark .text-glow-rose {
+  color: #DF7660 !important; /* Burnt Orange-Clay */
+  text-shadow: none !important;
+}
+
+.text-glow-amber {
+  color: #CCA352 !important; /* Earthy Ochre / Mustard */
+  text-shadow: none !important;
+}
+
+.dark .text-glow-amber {
+  color: #E6C27E !important; /* Creamy Mustard Golden */
+  text-shadow: none !important;
+}
+
+.text-glow-purple {
+  color: #9C7D6B !important; /* Cocoa / Wood Taupe */
+  text-shadow: none !important;
+}
+
+.dark .text-glow-purple {
+  color: #C6AA98 !important; /* Sandy Taupe */
+  text-shadow: none !important;
+}
+
+/* Glowing Neon Borders converted into sophisticated premium double-borders & soft shadow layouts */
+.neon-border-emerald {
+  box-shadow: 0 4px 20px -2px rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.neon-border-indigo {
+  box-shadow: 0 4px 20px -2px rgba(99, 102, 241, 0.08);
+  border-color: rgba(99, 102, 241, 0.25);
+}
+
+.neon-border-cyber {
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.dark .neon-border-cyber {
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+  border-color: rgba(51, 65, 85, 0.4);
+}
+
+/* Metalmorphism / Metallic Polished Styles */
+.metal-silver {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 45%, #ffffff 50%, #cbd5e1 75%, #f1f5f9 100%);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.dark .metal-silver {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #334155 50%, #0f172a 75%, #1e293b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.metal-gold {
+  background: linear-gradient(135deg, #fef9c3 0%, #facc15 45%, #fef08a 50%, #ca8a04 75%, #fef9c3 100%);
+  border: 1px solid rgba(234, 179, 8, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 12px rgba(202, 138, 4, 0.08);
+}
+
+.dark .metal-gold {
+  background: linear-gradient(135deg, #451a03 0%, #713f12 45%, #a16207 50%, #451a03 75%, #713f12 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.metal-border {
+  background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.02) 60%, rgba(255,255,255,0.2) 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.dark .metal-border {
+  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 40%, rgba(255,255,255,0.005) 60%, rgba(255,255,255,0.05) 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.metal-chrome {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 20%, #cbd5e1 40%, #e2e8f0 45%, #ffffff 50%, #cbd5e1 70%, #94a3b8 90%, #f1f5f9 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.dark .metal-chrome {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 20%, #334155 40%, #1e293b 45%, #0f172a 50%, #334155 70%, #1e293b 90%, #475569 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* High-Tech Ambient Pulsing Orbs */
+.ambient-glow {
+  filter: blur(140px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: pulse-glow 10s infinite alternate ease-in-out;
+}
+
+@keyframes pulse-glow {
+  0% {
+    transform: scale(1) translate(0px, 0px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.15) translate(30px, -40px);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(0.9) translate(-20px, 20px);
+    opacity: 0.5;
+  }
+}
+
+/* Clean non-animated backdrop overlay */
+.cyber-scanline {
+  position: relative;
+}
+.cyber-scanline::after {
+  display: none !important;
+}
+
+@keyframes scanning {
+  0% {
+    top: -100%;
+  }
+  100% {
+    top: 100%;
+  }
+}
+
+/* Floating interactive micro-animation classes */
+.interactive-hover-glow {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.interactive-hover-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.15), 0 8px 16px -6px rgba(139, 92, 246, 0.15);
+  border-color: rgba(6, 182, 212, 0.4);
+}
+
+/* Hide scrollbar for slider/carousel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}

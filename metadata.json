@@ -1,0 +1,6 @@
+{
+  "name": "FamilyChef AI",
+  "description": "Intelligent family meal planning, AI pantry scanner, smart grocery lists, and family-tailored recipe manager.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
