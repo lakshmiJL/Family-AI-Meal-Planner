@@ -271,7 +271,7 @@ export default function App() {
                 FamilyChef <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C85A3C] via-[#6C8471] to-[#CCA352] font-extrabold">AI</span>
               </span>
               <span className="text-[9px] uppercase font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-[#C85A3C] to-[#CCA352]">
-                Bohemian Kitchen Guide
+                Family Kitchen Companion
               </span>
             </div>
           </div>
@@ -850,6 +850,7 @@ export default function App() {
               <Analytics 
                 familySetup={familySetup}
                 currentPlan={currentPlan}
+                onAddNotification={handleAddNotification}
               />
             )}
 

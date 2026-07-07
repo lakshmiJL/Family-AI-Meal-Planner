@@ -625,6 +625,16 @@ export default function MealPlanner({
                               <Flame className="w-3.5 h-3.5 text-orange-500 animate-pulse" />
                               <span>{recipe.calories || "350 kcal"}</span>
                             </span>
+                            {recipe.nutritionHighlights?.protein && (
+                              <span className="flex items-center gap-1 text-[10px] font-black bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 px-2.5 py-1.5 rounded-xl uppercase tracking-wider text-glow-indigo">
+                                <span>P: {recipe.nutritionHighlights.protein}</span>
+                              </span>
+                            )}
+                            {recipe.nutritionHighlights?.carbs && (
+                              <span className="flex items-center gap-1 text-[10px] font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20 px-2.5 py-1.5 rounded-xl uppercase tracking-wider text-glow-emerald">
+                                <span>C: {recipe.nutritionHighlights.carbs}</span>
+                              </span>
+                            )}
                             <span className="flex items-center gap-1 text-[10px] font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20 px-2.5 py-1.5 rounded-xl uppercase tracking-wider text-glow-emerald">
                               <DollarSign className="w-3 h-3" />
                               <span>{recipe.costEstimate || "Economy"}</span>
