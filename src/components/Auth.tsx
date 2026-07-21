@@ -58,8 +58,8 @@ export default function Auth({ onLogin, darkMode }: AuthProps) {
     setTimeout(() => {
       setLoading(false);
       onLogin({
-        email: "lakshmi.jetlearn@gmail.com",
-        displayName: "Lakshmi",
+        email: "chef@example.com",
+        displayName: "Alex",
         isGuest: false,
         isLoggedIn: true,
       });
@@ -89,23 +89,23 @@ export default function Auth({ onLogin, darkMode }: AuthProps) {
       >
         
         {/* Glow Effects */}
-        <div className="absolute -top-16 -right-16 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -top-16 -right-16 w-32 h-32 bg-[#FF6B35]/25 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-16 -left-16 w-32 h-32 bg-[#10B981]/25 rounded-full blur-2xl pointer-events-none" />
 
         <div className="text-center mb-8 relative">
           <motion.div 
             initial={{ scale: 0.8, rotate: -10 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 120 }}
-            className="inline-flex items-center justify-center p-3.5 bg-gradient-to-br from-[#C85A3C]/10 to-[#CCA352]/10 dark:from-[#C85A3C]/20 dark:to-[#CCA352]/20 text-[#C85A3C] dark:text-[#E88368] rounded-2xl mb-4 shadow-inner"
+            className="inline-flex items-center justify-center p-3.5 bg-gradient-to-br from-[#FF6B35]/10 to-[#EAB308]/10 dark:from-[#FF6B35]/20 dark:to-[#EAB308]/20 text-[#FF6B35] dark:text-[#FF8B60] rounded-2xl mb-4 shadow-inner"
           >
-            <Sparkles className="w-7 h-7" />
+            <Sparkles className="w-7 h-7 animate-pulse" />
           </motion.div>
           <h1 className="text-3xl font-extrabold font-display tracking-tight text-slate-800 dark:text-white">
-            FamilyChef <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C85A3C] via-[#6C8471] to-[#CCA352] font-black">AI</span>
+            BistroChef <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] font-black">AI</span>
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-xs mt-2 font-medium">
-            Mindful family meal planning & organic recipe optimization
+          <p className="text-slate-500 dark:text-slate-400 text-xs mt-2 font-medium leading-relaxed">
+            European-inspired family meal planning & vibrant fresh recipe curation
           </p>
         </div>
 
@@ -143,7 +143,7 @@ export default function Auth({ onLogin, darkMode }: AuthProps) {
                 <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
                 <input
                   type="text"
-                  placeholder="e.g. Lakshmi"
+                  placeholder="e.g. Alex"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-100/50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:bg-white dark:focus:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-white transition-all"
@@ -198,7 +198,7 @@ export default function Auth({ onLogin, darkMode }: AuthProps) {
             whileTap={{ scale: 0.99 }}
             type="submit"
             disabled={loading}
-            className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#C85A3C] via-[#BE6A52] to-[#CCA352] hover:from-[#B24E38] hover:to-[#BE6A52] text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-[#C85A3C]/15 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] hover:from-[#FF6B35] hover:to-[#10B981] text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-[#FF6B35]/15 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? (
               <RefreshCw className="w-4 h-4 animate-spin" />
@@ -248,8 +248,8 @@ export default function Auth({ onLogin, darkMode }: AuthProps) {
               Back to Sign In
             </button>
           ) : (
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {isSignUp ? "Already have an account?" : "New to FamilyChef?"}{" "}
+             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {isSignUp ? "Already have an account?" : "New to BistroChef?"}{" "}
               <button
                 onClick={() => setIsSignUp(!isSignUp)}
                 className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline"
@@ -272,7 +272,7 @@ export default function Auth({ onLogin, darkMode }: AuthProps) {
         {/* Safety Disclaimer */}
         <div className="mt-8 pt-4 border-t border-slate-200/50 dark:border-slate-800/50 text-[9px] font-medium text-slate-400/80 text-center leading-relaxed">
           <p>
-            FamilyChef AI provides meal-planning suggestions for informational purposes only and is not a substitute for professional medical, nutritional, or dietary advice.
+            BistroChef AI provides meal-planning suggestions for informational purposes only and is not a substitute for professional medical, nutritional, or dietary advice.
           </p>
         </div>
       </motion.div>

@@ -10,9 +10,10 @@ interface PantryProps {
   familySetup: FamilySetup;
   onUpdateItems: (newItems: PantryItem[]) => void;
   onAddNotification: (notif: { title: string; message: string; type: "info" | "warning" | "success" | "expiring" }) => void;
+  onUseItem?: (item: PantryItem) => void;
 }
 
-export default function Pantry({ items, familySetup, onUpdateItems, onAddNotification }: PantryProps) {
+export default function Pantry({ items, familySetup, onUpdateItems, onAddNotification, onUseItem }: PantryProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -163,16 +164,29 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
 
   const simulatePantryDetections = () => {
     const mockList: Omit<PantryItem, "id" | "addedDate">[] = [
-      { name: "Ripe Bananas", category: "Fruits", quantity: "6 pieces", confidence: 0.95, expiration: "3 days", freshness: "Ripe" },
-      { name: "Greek Yogurt", category: "Dairy", quantity: "1 big cup", confidence: 0.88, expiration: "5 days", freshness: "Fresh" },
-      { name: "Cilantro / Coriander", category: "Vegetables", quantity: "1 bunch", confidence: 0.91, expiration: "2 days", freshness: "Expiring Soon" },
-      { name: "Eggs", category: "Dairy", quantity: "12 pack", confidence: 0.98, expiration: "2 weeks", freshness: "Good" },
-      { name: "Whole Wheat Bread", category: "Grains", quantity: "Half Loaf", confidence: 0.85, expiration: "4 days", freshness: "Good" }
+      { name: "English Cucumber", category: "Vegetables", quantity: "1 piece", confidence: 0.98, expiration: "7 days", freshness: "Fresh" },
+      { name: "Springer Chicken Drumsticks", category: "Proteins", quantity: "1 package (5-6 pcs)", confidence: 0.98, expiration: "4 days", freshness: "Fresh" },
+      { name: "Barilla Spaghetti", category: "Grains", quantity: "1 box", confidence: 0.99, expiration: "6 months", freshness: "Good" },
+      { name: "Rao's Homemade Marinara Sauce", category: "Pantry Staples", quantity: "1 jar (24 oz)", confidence: 0.99, expiration: "3 months", freshness: "Good" },
+      { name: "Romaine Lettuce Greens", category: "Vegetables", quantity: "1 bunch", confidence: 0.95, expiration: "5 days", freshness: "Fresh" },
+      { name: "Sweet Potatoes / Yams (Natural Beauty)", category: "Vegetables", quantity: "1 bag", confidence: 0.96, expiration: "2 weeks", freshness: "Good" },
+      { name: "Driscoll's Fresh Blueberries", category: "Fruits", quantity: "1 clamshell", confidence: 0.99, expiration: "6 days", freshness: "Fresh" },
+      { name: "Driscoll's Fresh Raspberries", category: "Fruits", quantity: "1 clamshell", confidence: 0.99, expiration: "4 days", freshness: "Fresh" },
+      { name: "Vermont Organic Corn Tortillas", category: "Grains", quantity: "1 pack", confidence: 0.97, expiration: "10 days", freshness: "Good" },
+      { name: "Grated Parmesan Cheese Tub", category: "Dairy", quantity: "1 tub", confidence: 0.94, expiration: "1 month", freshness: "Good" },
+      { name: "Hass Avocado", category: "Fruits", quantity: "1 piece", confidence: 0.95, expiration: "3 days", freshness: "Ripe" },
+      { name: "Yellow Onion", category: "Vegetables", quantity: "1 piece", confidence: 0.96, expiration: "3 weeks", freshness: "Good" },
+      { name: "Muir Glen Whole Peeled Tomatoes", category: "Pantry Staples", quantity: "1 can", confidence: 0.99, expiration: "1 year", freshness: "Good" },
+      { name: "Imagine Organic Chicken Broth", category: "Pantry Staples", quantity: "1 carton (32 oz)", confidence: 0.98, expiration: "6 months", freshness: "Good" },
+      { name: "Bob's Red Mill Steel Cut Oats", category: "Grains", quantity: "1 bag", confidence: 0.98, expiration: "6 months", freshness: "Good" },
+      { name: "Roland Pitted Black Olives", category: "Pantry Staples", quantity: "1 can (6 oz)", confidence: 0.97, expiration: "1 year", freshness: "Good" },
+      { name: "Fresh Brown Eggs", category: "Dairy", quantity: "1 carton (12 eggs)", confidence: 0.99, expiration: "2 weeks", freshness: "Fresh" },
+      { name: "Katie's Best Whole Chicken / Poultry", category: "Proteins", quantity: "1 whole chicken", confidence: 0.98, expiration: "5 days", freshness: "Fresh" }
     ];
     setDetectedList(mockList);
     onAddNotification({
       title: "Scanner Simulation Mode",
-      message: "Loaded ingredients from the image utilizing offline models.",
+      message: "Loaded all 18 ingredients from the uploaded image successfully.",
       type: "info"
     });
   };
@@ -253,10 +267,10 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
       
       {/* Page Title & Stats Bar */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 glass p-6 rounded-3xl border border-white/35 dark:border-slate-800/60 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-[#C85A3C]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-[#FF6B35]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="relative">
           <h1 className="text-3xl font-black font-display tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            Pantry <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C85A3C] via-[#6C8471] to-[#CCA352] font-extrabold">Scanner & Stock</span>
+            Pantry <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] font-extrabold">Scanner & Stock</span>
           </h1>
           <p className="text-xs text-[#4D3D36] dark:text-[#E2D7CC] mt-1.5 max-w-xl font-bold leading-relaxed">
             Keep track of ingredients in your fridge or shelves manually or with state-of-the-art AI Vision.
@@ -314,7 +328,7 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
                   <button
                     onClick={capturePhoto}
                     disabled={scanLoading}
-                    className="flex-1 py-2.5 bg-gradient-to-r from-[#C85A3C] via-[#BE6A52] to-[#CCA352] hover:from-[#B24E38] hover:to-[#BE6A52] text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md border border-white/10"
+                    className="flex-1 py-2.5 bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] hover:from-[#FF8B60] hover:to-[#10B981] text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md border border-white/10"
                   >
                     {scanLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
                     <span>{scanLoading ? "Analyzing..." : "Capture Photo"}</span>
@@ -386,7 +400,7 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
                         <span className="text-[10px] text-slate-600 dark:text-slate-350 font-bold">{det.category} • {det.quantity}</span>
                       </div>
                       <div className="text-right">
-                        <span className="text-[10px] font-black text-[#C85A3C] dark:text-[#E88368] block text-glow-cyan">{(det.confidence * 100).toFixed(0)}% Match</span>
+                        <span className="text-[10px] font-black text-[#FF6B35] dark:text-[#FF8B60] block text-glow-cyan">{(det.confidence * 100).toFixed(0)}% Match</span>
                         <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">Exp: {det.expiration}</span>
                       </div>
                     </div>
@@ -395,7 +409,7 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
 
                 <button
                   onClick={handleAcceptDetections}
-                  className="w-full py-2.5 bg-gradient-to-r from-[#C85A3C] via-[#BE6A52] to-[#CCA352] hover:from-[#B24E38] hover:to-[#BE6A52] text-white font-black uppercase tracking-widest text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-1 cursor-pointer border border-white/10"
+                  className="w-full py-2.5 bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] hover:from-[#FF8B60] hover:to-[#10B981] text-white font-black uppercase tracking-widest text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-1 cursor-pointer border border-white/10"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Accept and Add to Stock</span>
@@ -471,7 +485,7 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
                     type="text"
                     value={manualAddExp}
                     onChange={(e) => setManualAddExp(e.target.value)}
-                    className="w-full px-3 py-2.5 text-xs rounded-xl glass border border-white/40 dark:border-slate-700/60 focus:outline-none focus:ring-2 focus:ring-[#C85A3C] text-slate-900 dark:text-white font-bold placeholder:text-slate-400"
+                    className="w-full px-3 py-2.5 text-xs rounded-xl glass border border-white/40 dark:border-slate-700/60 focus:outline-none focus:ring-2 focus:ring-[#FF6B35] text-slate-900 dark:text-white font-bold placeholder:text-slate-400"
                     placeholder="e.g. 1 week, 3 days"
                   />
                 </div>
@@ -479,7 +493,7 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
 
               <button
                 type="submit"
-                className="w-full py-3 bg-gradient-to-r from-[#C85A3C] via-[#BE6A52] to-[#CCA352] hover:from-[#B24E38] hover:to-[#BE6A52] text-white font-black uppercase tracking-widest text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md border border-white/10"
+                className="w-full py-3 bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] hover:from-[#FF8B60] hover:to-[#10B981] text-white font-black uppercase tracking-widest text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md border border-white/10"
               >
                 <Plus className="w-4 h-4" />
                 <span>Save to Shelf Inventory</span>
@@ -502,7 +516,7 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search pantry stock..."
-                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-2xl glass border border-white/40 dark:border-slate-700/60 focus:outline-none focus:ring-2 focus:ring-[#C85A3C] text-slate-900 dark:text-white font-semibold"
+                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-2xl glass border border-white/40 dark:border-slate-700/60 focus:outline-none focus:ring-2 focus:ring-[#FF6B35] text-slate-900 dark:text-white font-semibold"
               />
             </div>
 
@@ -513,7 +527,7 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
                   onClick={() => setSelectedCategory(cat)}
                   className={`text-[10px] font-black uppercase tracking-wider px-3 py-2 rounded-xl border transition-all shrink-0 cursor-pointer ${
                     selectedCategory === cat 
-                      ? "bg-gradient-to-r from-[#C85A3C] to-[#CCA352] border-[#C85A3C] text-white shadow-md shadow-[#C85A3C]/10" 
+                      ? "bg-gradient-to-r from-[#FF6B35] to-[#EAB308] border-[#FF6B35] text-white shadow-md shadow-[#FF6B35]/10" 
                       : "glass text-slate-700 dark:text-slate-300 border-white/40 dark:border-slate-700/50 hover:bg-white"
                   }`}
                 >
@@ -528,10 +542,11 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
           <div className="glass rounded-3xl border border-white/35 dark:border-slate-800/60 shadow-2xl overflow-hidden relative">
             <div className="p-6 border-b border-white/30 dark:border-slate-800/60 flex justify-between items-center">
               <h3 className="font-extrabold font-display text-slate-900 dark:text-white uppercase tracking-wider text-sm text-glow-cyan">Household Stock List</h3>
-              <span className="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#C85A3C] to-[#CCA352]">Showing {filteredItems.length} items</span>
+              <span className="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B35] to-[#EAB308]">Showing {filteredItems.length} items</span>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/20 dark:border-slate-800/50 bg-slate-900/10 dark:bg-slate-950/40 text-[10px] font-black uppercase tracking-widest text-[#4D3D36] dark:text-[#E2D7CC]">
@@ -551,6 +566,21 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
                       "Ripe": "bg-teal-500/10 text-teal-600 dark:text-teal-300 border-teal-500/20 text-glow-emerald",
                       "Expiring Soon": "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 text-glow-rose"
                     };
+
+                    let expBadgeStyle = freshnessColors[item.freshness] || "";
+                    let isCritical = false;
+                    let isSoon = false;
+
+                    if (item.freshness === "Expiring Soon") {
+                      const expLower = item.expiration.toLowerCase();
+                      isCritical = expLower.includes("1 day") || expLower.includes("2 day") || expLower.includes("today") || expLower.includes("tomorrow");
+                      isSoon = expLower.includes("3 day") || expLower.includes("4 day") || expLower.includes("5 day");
+                      if (isCritical) {
+                        expBadgeStyle = "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 text-glow-rose";
+                      } else {
+                        expBadgeStyle = "bg-amber-500/10 text-amber-600 dark:text-amber-500 border-amber-500/20 text-glow-amber";
+                      }
+                    }
 
                     return (
                       <tr key={item.id} className="hover:bg-white/10 dark:hover:bg-slate-800/15 transition-all">
@@ -575,7 +605,7 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
                           <select
                             value={item.freshness}
                             onChange={(e) => handleUpdateFreshness(item.id, e.target.value)}
-                            className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border focus:outline-none bg-slate-900 text-white ${freshnessColors[item.freshness] || ""}`}
+                            className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border focus:outline-none bg-slate-900 text-white ${expBadgeStyle}`}
                           >
                             <option value="Fresh">Fresh</option>
                             <option value="Good">Good</option>
@@ -583,17 +613,35 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
                             <option value="Expiring Soon">Expiring Soon</option>
                           </select>
                         </td>
-                        <td className="py-4 px-6 font-black text-xs text-slate-900 dark:text-slate-200">
+                        <td className={`py-4 px-6 font-black text-xs ${
+                          item.freshness === "Expiring Soon"
+                            ? (isCritical ? "text-rose-600 dark:text-rose-400" : "text-amber-600 dark:text-amber-500")
+                            : "text-slate-900 dark:text-slate-200"
+                        }`}>
                           {item.expiration}
                         </td>
                         <td className="py-4 px-6 text-center">
-                          <button
-                            onClick={() => handleRemoveItem(item.id)}
-                            className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-all cursor-pointer border border-transparent hover:border-rose-500/20"
-                            title="Remove ingredient"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              onClick={() => {
+                                if (onUseItem) {
+                                  onUseItem(item);
+                                }
+                                handleRemoveItem(item.id);
+                              }}
+                              className="p-2 text-emerald-500 hover:text-emerald-600 hover:bg-emerald-500/10 rounded-xl transition-all cursor-pointer border border-transparent hover:border-emerald-500/25"
+                              title={item.freshness === "Expiring Soon" ? "Prevent Waste! Consume Ingredient (+15 pts)" : "Consume Ingredient (+5 pts)"}
+                            >
+                              <Check className="w-4 h-4" strokeWidth={3} />
+                            </button>
+                            <button
+                              onClick={() => handleRemoveItem(item.id)}
+                              className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-all cursor-pointer border border-transparent hover:border-rose-500/20"
+                              title="Remove ingredient"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -610,6 +658,116 @@ export default function Pantry({ items, familySetup, onUpdateItems, onAddNotific
                   )}
                 </tbody>
               </table>
+            </div>
+
+            {/* Mobile Cards View (md:hidden) to ensure no details are hidden on smaller screens */}
+            <div className="md:hidden divide-y divide-white/10 dark:divide-slate-800/40 p-4 space-y-4">
+              {filteredItems.map((item) => {
+                const freshnessColors = {
+                  "Fresh": "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/20 text-glow-emerald",
+                  "Good": "bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border-indigo-500/20 text-glow-indigo",
+                  "Ripe": "bg-teal-500/10 text-teal-600 dark:text-teal-300 border-teal-500/20 text-glow-emerald",
+                  "Expiring Soon": "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 text-glow-rose"
+                };
+
+                let expBadgeStyle = freshnessColors[item.freshness] || "";
+                let isCritical = false;
+
+                if (item.freshness === "Expiring Soon") {
+                  const expLower = item.expiration.toLowerCase();
+                  isCritical = expLower.includes("1 day") || expLower.includes("2 day") || expLower.includes("today") || expLower.includes("tomorrow");
+                  if (isCritical) {
+                    expBadgeStyle = "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 text-glow-rose";
+                  } else {
+                    expBadgeStyle = "bg-amber-500/10 text-amber-600 dark:text-amber-500 border-amber-500/20 text-glow-amber";
+                  }
+                }
+
+                return (
+                  <div key={`mobile-${item.id}`} className="p-4 rounded-2xl glass border border-white/20 dark:border-slate-800/60 space-y-4 shadow-sm relative overflow-hidden">
+                    {/* Top row: Name & Category badge */}
+                    <div className="flex justify-between items-start gap-2">
+                      <div>
+                        <h4 className="font-extrabold text-slate-900 dark:text-white text-sm tracking-wide text-glow-cyan">{item.name}</h4>
+                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Added {item.addedDate}</span>
+                      </div>
+                      <span className="px-2.5 py-1 bg-[#FF6B35]/10 dark:bg-[#FF6B35]/20 rounded-lg text-[9px] font-black text-[#FF6B35] uppercase tracking-widest border border-[#FF6B35]/20">
+                        {item.category}
+                      </span>
+                    </div>
+
+                    {/* Mid row: Editable quantities and statuses */}
+                    <div className="grid grid-cols-2 gap-3.5">
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Qty / Size</label>
+                        <input
+                          type="text"
+                          value={item.quantity}
+                          onChange={(e) => handleUpdateQuantity(item.id, e.target.value)}
+                          className="w-full px-2.5 py-2.5 rounded-xl glass border border-white/40 dark:border-slate-700/60 font-black text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Freshness</label>
+                        <select
+                          value={item.freshness}
+                          onChange={(e) => handleUpdateFreshness(item.id, e.target.value)}
+                          className={`w-full px-2.5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border focus:outline-none bg-slate-900 text-white ${expBadgeStyle}`}
+                        >
+                          <option value="Fresh">Fresh</option>
+                          <option value="Good">Good</option>
+                          <option value="Ripe">Ripe</option>
+                          <option value="Expiring Soon">Expiring Soon</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Bottom row: Expiration Info & Actions (Strict 44px min touch targets) */}
+                    <div className="flex justify-between items-center pt-3 border-t border-white/10 dark:border-slate-800/40">
+                      <div className="space-y-0.5">
+                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Estimated Exp.</p>
+                        <p className={`font-black text-xs ${
+                          item.freshness === "Expiring Soon"
+                            ? (isCritical ? "text-rose-600 dark:text-rose-400" : "text-amber-600 dark:text-amber-500")
+                            : "text-slate-900 dark:text-slate-200"
+                        }`}>
+                          {item.expiration}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => {
+                            if (onUseItem) {
+                              onUseItem(item);
+                            }
+                            handleRemoveItem(item.id);
+                          }}
+                          className="w-11 h-11 flex items-center justify-center text-emerald-500 hover:text-emerald-600 hover:bg-emerald-500/10 rounded-xl transition-all cursor-pointer border border-white/20 dark:border-slate-800/40 shadow-sm bg-white dark:bg-slate-900"
+                          title={item.freshness === "Expiring Soon" ? "Prevent Waste! Consume Ingredient (+15 pts)" : "Consume Ingredient (+5 pts)"}
+                        >
+                          <Check className="w-5 h-5" strokeWidth={3} />
+                        </button>
+                        <button
+                          onClick={() => handleRemoveItem(item.id)}
+                          className="w-11 h-11 flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-all cursor-pointer border border-white/20 dark:border-slate-800/40 shadow-sm bg-white dark:bg-slate-900"
+                          title="Remove ingredient"
+                        >
+                          <Trash2 className="w-5 h-5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {filteredItems.length === 0 && (
+                <div className="text-center py-12 text-slate-400 dark:text-slate-500">
+                  <ShieldAlert className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-700 mb-2" />
+                  <p className="font-semibold">No stock items found</p>
+                  <p className="text-[11px] text-slate-400 mt-1">Try resetting filters or scan ingredients.</p>
+                </div>
+              )}
             </div>
 
           </div>

@@ -46,6 +46,7 @@ export interface Recipe {
   description: string;
   ingredients: string[];
   instructions: string[];
+  imageUrl?: string;
   difficulty?: string;
   servings?: number;
   nutritionHighlights?: {
@@ -124,4 +125,30 @@ export interface UserSession {
   displayName?: string;
   isGuest: boolean;
   isLoggedIn: boolean;
+}
+
+export interface GamificationState {
+  currentStreak: number;
+  longestStreak: number;
+  totalPoints: number;
+  badges: Badge[];
+  weeklyQuests: Quest[];
+  lastLoggedDate: string | null;
+}
+
+export interface Badge {
+  id: string;
+  name: string;
+  description: string;
+  icon: string; // lucide-react icon name
+  earnedAt: string | null; // null = locked
+}
+
+export interface Quest {
+  id: string;
+  label: string;
+  progress: number;
+  target: number;
+  rewardPoints: number;
+  completed: boolean;
 }

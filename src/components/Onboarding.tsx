@@ -2,57 +2,38 @@ import React, { useState } from "react";
 import { FamilySetup, HouseholdPreferences, FamilyMember, BudgetLevel, CookingTimeLimit } from "../types";
 import { 
   Users, UserPlus, Trash2, Check, ChevronRight, ChevronLeft, Sparkles, 
-  Flame, Heart, UtensilsCrossed, AlertTriangle, HelpCircle, DollarSign, Clock, ListPlus
+  Flame, Heart, UtensilsCrossed, AlertTriangle, HelpCircle, DollarSign, Clock, ListPlus, Edit2
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 interface OnboardingProps {
   onComplete: (setup: FamilySetup, preferences: HouseholdPreferences) => void;
+  initialSetup?: FamilySetup;
+  initialPreferences?: HouseholdPreferences;
+  isEditing?: boolean;
+  onCancel?: () => void;
 }
 
-export default function Onboarding({ onComplete }: OnboardingProps) {
+export default function Onboarding({ 
+  onComplete, 
+  initialSetup, 
+  initialPreferences, 
+  isEditing = false, 
+  onCancel 
+}: OnboardingProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   // Step 1 State
-  const [familyName, setFamilyName] = useState("Sharma Family");
-  const [memberCount, setMemberCount] = useState<string>("3");
+  const [familyName, setFamilyName] = useState(initialSetup?.familyName ?? "");
+  const [memberCount, setMemberCount] = useState<string>(initialSetup?.memberCount ?? "");
 
   // Step 2 State (List of Members)
-  const [members, setMembers] = useState<FamilyMember[]>([
-    {
-      id: "1",
-      name: "Lakshmi",
-      age: 32,
-      gender: "Female",
-      dietaryPreference: "Vegetarian",
-      allergies: ["Nuts"],
-      healthConsiderations: ["Low sugar"],
-      favoriteFoods: "Paneer Tikka, Salads",
-      avoidFoods: "Mushroom"
-    },
-    {
-      id: "2",
-      name: "Rajesh",
-      age: 34,
-      gender: "Male",
-      dietaryPreference: "Non-Vegetarian",
-      allergies: [],
-      healthConsiderations: ["High protein"],
-      favoriteFoods: "Butter Chicken, Dal Makhani",
-      avoidFoods: "Gluten items"
-    },
-    {
-      id: "3",
-      name: "Aarav",
-      age: 6,
-      gender: "Male",
-      dietaryPreference: "Vegetarian",
-      allergies: ["Dairy"],
-      healthConsiderations: ["High fiber"],
-      favoriteFoods: "Pasta, Dosa",
-      avoidFoods: "Spicy foods"
+  const [members, setMembers] = useState<FamilyMember[]>(() => {
+    if (initialSetup?.members && initialSetup.members.length > 0) {
+      return initialSetup.members;
     }
-  ]);
+    return [];
+  });
 
   // Temporary single member form state to add more
   const [tempName, setTempName] = useState("");
@@ -63,43 +44,99 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   const [tempHealth, setTempHealth] = useState<string[]>([]);
   const [tempFavorites, setTempFavorites] = useState("");
   const [tempAvoids, setTempAvoids] = useState("");
+  const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
 
   // Step 3 State
-  const [budget, setBudget] = useState<BudgetLevel>("Standard");
-  const [selectedCuisines, setSelectedCuisines] = useState<string[]>(["North Indian", "South Indian", "Italian"]);
-  const [maxCookingTime, setMaxCookingTime] = useState<CookingTimeLimit>("Under 30 mins");
-  const [equipment, setEquipment] = useState<string[]>(["Stove", "Oven", "Pressure Cooker", "Mixer"]);
+  const [budget, setBudget] = useState<BudgetLevel>(initialPreferences?.budget ?? "Standard");
+  const [selectedCuisines, setSelectedCuisines] = useState<string[]>(initialPreferences?.cuisines ?? ["Italian (Tuscan)", "French (Bistro)", "Spanish (Tapas)"]);
+  const [maxCookingTime, setMaxCookingTime] = useState<CookingTimeLimit>(initialPreferences?.maxCookingTime ?? "Under 30 mins");
+  const [equipment, setEquipment] = useState<string[]>(initialPreferences?.equipment ?? ["Hob", "Oven", "Mixer"]);
 
   // Option lists
   const dietaryOptions = ["Vegetarian", "Vegan", "Non-Vegetarian", "Eggetarian"];
   const commonAllergies = ["Nuts", "Dairy", "Gluten", "Shellfish", "Soy", "Eggs", "Sesame"];
   const healthOptions = ["Low sugar", "Low sodium", "High protein", "High fiber", "Keto friendly", "Heart healthy"];
   
+  const getAllergiesForDiet = (diet: string) => {
+    if (diet === "Vegan") {
+      return commonAllergies.filter(al => al !== "Dairy" && al !== "Eggs" && al !== "Shellfish");
+    }
+    if (diet === "Vegetarian") {
+      return commonAllergies.filter(al => al !== "Shellfish");
+    }
+    return commonAllergies;
+  };
+  
   const cuisineOptions = [
-    "North Indian", "South Indian", "Italian", "Mexican", "Chinese", 
-    "Mediterranean", "Thai", "Japanese", "Continental"
+    "Italian (Tuscan)", "French (Bistro)", "Spanish (Tapas)", "Greek Mediterranean", "German Rustic", 
+    "Continental", "Swiss Alpine", "British Pub Style", "Scandinavian Modern"
   ];
   const equipmentOptions = [
-    "Stove", "Oven", "Air Fryer", "Microwave", "Pressure Cooker", "Blender", "Toaster"
+    "Hob", "Oven", "Air Fryer", "Microwave", "Dutch Oven / Cocotte", "Blender", "Toaster"
   ];
 
-  const handleAddMember = () => {
+  const handleAddOrUpdateMember = () => {
     if (!tempName.trim()) return;
-    const newMember: FamilyMember = {
-      id: Date.now().toString(),
-      name: tempName,
-      age: tempAge,
-      gender: tempGender,
-      dietaryPreference: tempDiet,
-      allergies: tempAllergies,
-      healthConsiderations: tempHealth,
-      favoriteFoods: tempFavorites,
-      avoidFoods: tempAvoids
-    };
-    setMembers([...members, newMember]);
+
+    if (editingMemberId) {
+      // Update existing member
+      setMembers(members.map(m => m.id === editingMemberId ? {
+        ...m,
+        name: tempName,
+        age: tempAge,
+        gender: tempGender,
+        dietaryPreference: tempDiet,
+        allergies: tempAllergies,
+        healthConsiderations: tempHealth,
+        favoriteFoods: tempFavorites,
+        avoidFoods: tempAvoids
+      } : m));
+      setEditingMemberId(null);
+    } else {
+      // Add new member
+      const newMember: FamilyMember = {
+        id: Date.now().toString(),
+        name: tempName,
+        age: tempAge,
+        gender: tempGender,
+        dietaryPreference: tempDiet,
+        allergies: tempAllergies,
+        healthConsiderations: tempHealth,
+        favoriteFoods: tempFavorites,
+        avoidFoods: tempAvoids
+      };
+      setMembers([...members, newMember]);
+    }
+
     // Reset temp state
     setTempName("");
     setTempAge(25);
+    setTempGender("Female");
+    setTempDiet("Vegetarian");
+    setTempAllergies([]);
+    setTempHealth([]);
+    setTempFavorites("");
+    setTempAvoids("");
+  };
+
+  const handleStartEditMember = (m: FamilyMember) => {
+    setEditingMemberId(m.id);
+    setTempName(m.name);
+    setTempAge(m.age);
+    setTempGender(m.gender || "Female");
+    setTempDiet(m.dietaryPreference as any);
+    setTempAllergies(m.allergies);
+    setTempHealth(m.healthConsiderations);
+    setTempFavorites(m.favoriteFoods || "");
+    setTempAvoids(m.avoidFoods || "");
+  };
+
+  const handleCancelEdit = () => {
+    setEditingMemberId(null);
+    setTempName("");
+    setTempAge(25);
+    setTempGender("Female");
+    setTempDiet("Vegetarian");
     setTempAllergies([]);
     setTempHealth([]);
     setTempFavorites("");
@@ -107,6 +144,9 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   };
 
   const handleRemoveMember = (id: string) => {
+    if (editingMemberId === id) {
+      handleCancelEdit();
+    }
     setMembers(members.filter(m => m.id !== id));
   };
 
@@ -144,21 +184,6 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
 
   const handleNext = () => {
     if (step === 1) {
-      // Auto-populate placeholder members if empty
-      if (members.length === 0) {
-        setMembers([
-          {
-            id: "1",
-            name: `${familyName.split(" ")[0]} Head`,
-            age: 35,
-            dietaryPreference: "Vegetarian",
-            allergies: [],
-            healthConsiderations: [],
-            favoriteFoods: "",
-            avoidFoods: ""
-          }
-        ]);
-      }
       setStep(2);
     } else if (step === 2) {
       setStep(3);
@@ -194,18 +219,29 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-cyan-400 animate-pulse text-glow-cyan" />
             <span className="text-xs font-black uppercase tracking-widest text-cyan-500 dark:text-cyan-300 font-display text-glow-cyan">
-              Onboarding Setup
+              {isEditing ? "Edit Family Profile" : "Onboarding Setup"}
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
-            {[1, 2, 3].map((s) => (
-              <div 
-                key={s} 
-                className={`h-2.5 rounded-full transition-all duration-300 ${
-                  s === step ? "w-8 bg-cyan-400 text-glow-cyan" : s < step ? "w-3 bg-cyan-600 dark:bg-cyan-800" : "w-2 bg-slate-200 dark:bg-slate-800"
-                }`}
-              />
-            ))}
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1.5">
+              {[1, 2, 3].map((s) => (
+                <div 
+                  key={s} 
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    s === step ? "w-8 bg-cyan-400 text-glow-cyan" : s < step ? "w-3 bg-cyan-600 dark:bg-cyan-800" : "w-2 bg-slate-200 dark:bg-slate-800"
+                  }`}
+                />
+              ))}
+            </div>
+            {isEditing && onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-rose-500 hover:text-rose-500 text-xs text-slate-500 dark:text-slate-400 transition-all font-bold uppercase tracking-wider cursor-pointer"
+              >
+                Cancel
+              </button>
+            )}
           </div>
         </div>
 
@@ -221,10 +257,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           >
             <div className="space-y-2">
               <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-slate-900 dark:text-white">
-                Let's set up your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C85A3C] via-[#6C8471] to-[#CCA352] font-extrabold">Family Kitchen</span>
+                Let's set up your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] font-extrabold">Family Kitchen</span>
               </h2>
               <p className="text-slate-700 dark:text-[#E2D7CC] text-sm leading-relaxed font-bold">
-                FamilyChef AI plans meals based on the exact structure and preferences of your household. Give your kitchen profile a warm name!
+                BistroChef AI plans meals based on the exact structure and preferences of your household. Give your kitchen profile a warm name!
               </p>
             </div>
 
@@ -234,13 +270,13 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                   Family Name or Kitchen Title
                 </label>
                 <div className="relative">
-                  <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#C85A3C] dark:text-[#E88368]" />
+                  <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#FF6B35] dark:text-[#FF8B60]" />
                   <input
                     type="text"
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
-                    placeholder="e.g. Sharma Family"
-                    className="w-full pl-11 pr-4 py-3 rounded-2xl glass border border-white/45 dark:border-slate-700/60 focus:ring-2 focus:ring-[#C85A3C] focus:outline-none text-slate-900 dark:text-white font-bold"
+                    placeholder="e.g. Rossi Family"
+                    className="w-full pl-11 pr-4 py-3 rounded-2xl glass border border-white/45 dark:border-slate-700/60 focus:ring-2 focus:ring-[#FF6B35] focus:outline-none text-slate-900 dark:text-white font-bold"
                   />
                 </div>
                 <p className="text-xs text-slate-500 font-medium leading-relaxed">
@@ -260,7 +296,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                       onClick={() => setMemberCount(count)}
                       className={`py-3 rounded-xl font-black text-sm transition-all border ${
                         memberCount === count 
-                          ? "bg-gradient-to-r from-[#C85A3C] to-[#CCA352] text-white border-white/25 shadow-lg" 
+                          ? "bg-gradient-to-r from-[#FF6B35] to-[#EAB308] text-white border-white/25 shadow-lg" 
                           : "glass hover:bg-white dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border-white/45 dark:border-slate-700/40 cursor-pointer"
                       }`}
                     >
@@ -313,7 +349,11 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
               {members.map((m, index) => (
                 <div 
                   key={m.id} 
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-700/50 hover:shadow-sm transition-all"
+                  className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all ${
+                    editingMemberId === m.id
+                      ? "border-amber-500/50 bg-amber-500/5 dark:bg-amber-500/10 shadow-md"
+                      : "bg-slate-50 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-700/50 hover:shadow-sm"
+                  }`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-semibold text-sm">
@@ -325,6 +365,9 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                         <span className="text-xs font-normal text-slate-400 bg-slate-200/60 dark:bg-slate-700 px-1.5 py-0.5 rounded-md">
                           Age {m.age}
                         </span>
+                        {editingMemberId === m.id && (
+                          <span className="text-[10px] bg-amber-500 text-white font-black px-1.5 py-0.5 rounded uppercase">editing</span>
+                        )}
                       </h4>
                       <p className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-2 gap-y-1 mt-0.5 items-center">
                         <span className="font-semibold text-emerald-600 dark:text-emerald-400">{m.dietaryPreference}</span>
@@ -337,13 +380,22 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                       </p>
                     </div>
                   </div>
-                  <button 
-                    onClick={() => handleRemoveMember(m.id)}
-                    className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition-colors cursor-pointer"
-                    title="Remove member"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button 
+                      onClick={() => handleStartEditMember(m)}
+                      className="p-2 text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/20 rounded-xl transition-colors cursor-pointer"
+                      title="Edit member details"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button 
+                      onClick={() => handleRemoveMember(m.id)}
+                      className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition-colors cursor-pointer"
+                      title="Remove member"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
               {members.length === 0 && (
@@ -356,8 +408,17 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             {/* Quick Member Add Form */}
             <div className="p-4 rounded-2xl bg-slate-50/50 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-700/60 space-y-4">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                <UserPlus className="w-4 h-4 text-emerald-500" />
-                <span>Add Member Form</span>
+                {editingMemberId ? (
+                  <>
+                    <Edit2 className="w-4 h-4 text-amber-500" />
+                    <span>Edit Member Profile: <span className="text-amber-600 dark:text-amber-400">{tempName || "Untitled"}</span></span>
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="w-4 h-4 text-emerald-500" />
+                    <span>Add Member Form</span>
+                  </>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -367,7 +428,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                     type="text"
                     value={tempName}
                     onChange={(e) => setTempName(e.target.value)}
-                    placeholder="e.g. Priya"
+                    placeholder="e.g. Emily"
                     className="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800 dark:text-white"
                   />
                 </div>
@@ -385,7 +446,12 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                   <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Diet Preference</label>
                   <select
                     value={tempDiet}
-                    onChange={(e: any) => setTempDiet(e.target.value)}
+                    onChange={(e: any) => {
+                      const newDiet = e.target.value;
+                      setTempDiet(newDiet);
+                      const validAllergies = getAllergiesForDiet(newDiet);
+                      setTempAllergies(prev => prev.filter(al => validAllergies.includes(al)));
+                    }}
                     className="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800 dark:text-white"
                   >
                     {dietaryOptions.map((opt) => (
@@ -402,7 +468,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                   <span>Food Allergies</span>
                 </label>
                 <div className="flex flex-wrap gap-1.5">
-                  {commonAllergies.map((al) => {
+                  {getAllergiesForDiet(tempDiet).map((al) => {
                     const active = tempAllergies.includes(al);
                     return (
                       <button
@@ -472,15 +538,30 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleAddMember}
-                disabled={!tempName.trim()}
-                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>Save and Add Member</span>
-              </button>
+              <div className="flex gap-3">
+                {editingMemberId && (
+                  <button
+                    type="button"
+                    onClick={handleCancelEdit}
+                    className="flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-sm transition-all cursor-pointer border border-slate-300 dark:border-slate-700"
+                  >
+                    Cancel Edit
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleAddOrUpdateMember}
+                  disabled={!tempName.trim()}
+                  className={`py-2.5 text-white font-extrabold rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+                    editingMemberId 
+                      ? "flex-1 bg-amber-500 hover:bg-amber-600" 
+                      : "w-full bg-emerald-600 hover:bg-emerald-700"
+                  }`}
+                >
+                  {editingMemberId ? <Check className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+                  <span>{editingMemberId ? "Update Member Profile" : "Save and Add Member"}</span>
+                </button>
+              </div>
             </div>
           </motion.div>
         )}
@@ -628,8 +709,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           <button
             type="button"
             onClick={handleNext}
-            disabled={step === 2 && members.length === 0}
-            className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#C85A3C] via-[#BE6A52] to-[#CCA352] hover:from-[#B24E38] hover:to-[#BE6A52] text-white font-black uppercase tracking-widest text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer disabled:opacity-50 border border-white/10"
+            disabled={(step === 1 && (!familyName.trim() || !memberCount)) || (step === 2 && members.length === 0)}
+            className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#FF6B35] via-[#FF8B60] to-[#EAB308] hover:from-[#E05A27] hover:to-[#FF8B60] text-white font-black uppercase tracking-widest text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer disabled:opacity-50 border border-white/10"
           >
             <span>{step === 3 ? "Complete Profile" : "Continue"}</span>
             <ChevronRight className="w-4 h-4 animate-pulse" />

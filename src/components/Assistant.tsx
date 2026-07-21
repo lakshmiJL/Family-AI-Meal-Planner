@@ -106,7 +106,7 @@ export default function Assistant({
       const pNames = pantryItems.map(p => p.name).slice(0, 3);
       if (pNames.length > 0) {
         reply = `### Fresh Chef Recommendation 🍳
-Since you have **${pNames.join(", ")}** available in your pantry, I highly recommend a quick **One-Pot Stir-Fry or Indian Curry bowl**.
+Since you have **${pNames.join(", ")}** available in your pantry, I highly recommend a quick **One-Pot Stir-Fry or Spiced Curry bowl**.
 
 Here is how you can pull this together in under 20 minutes:
 1. **Prep:** Chop your vegetables and portion your protein.
@@ -179,12 +179,12 @@ How can I make your family's weekly planning smoother today?`;
       <div className="p-4 border-b border-white/20 dark:border-slate-800/60 flex justify-between items-center metal-silver">
         <div className="flex items-center gap-2.5">
           <div className="w-10 h-10 rounded-xl bg-white/80 dark:bg-slate-900/80 flex items-center justify-center shadow-inner relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#C85A3C]/10 to-[#CCA352]/10 animate-pulse" />
-            <ChefHat className="w-5 h-5 text-[#C85A3C] dark:text-[#E88368] z-10" />
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#FF6B35]/10 to-[#EAB308]/10 animate-pulse" />
+            <ChefHat className="w-5 h-5 text-[#FF6B35] dark:text-[#FF8B60] z-10" />
           </div>
           <div>
             <h3 className="font-extrabold text-sm font-display text-slate-800 dark:text-white flex items-center gap-1.5 uppercase tracking-wider text-glow-cyan">
-              FamilyChef <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C85A3C] via-[#6C8471] to-[#CCA352] font-black">AI Copilot</span>
+              BistroChef <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] font-black">AI Assistant</span>
             </h3>
             <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">State-of-the-art culinary consultant</p>
           </div>
@@ -230,12 +230,12 @@ How can I make your family's weekly planning smoother today?`;
               {/* Avatar */}
               <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-md ${
                 isUser 
-                  ? "bg-gradient-to-tr from-[#C85A3C] to-[#CCA352] text-white font-black" 
+                  ? "bg-gradient-to-tr from-[#FF6B35] to-[#EAB308] text-white font-black" 
                   : "metal-silver"
               }`}>
                 {isUser ? <User className="w-4 h-4" /> : (
                   <div className="w-7 h-7 rounded-[10px] bg-white dark:bg-slate-900 flex items-center justify-center">
-                    <ChefHat className="w-4 h-4 text-[#C85A3C] dark:text-[#E88368]" />
+                    <ChefHat className="w-4 h-4 text-[#FF6B35] dark:text-[#FF8B60]" />
                   </div>
                 )}
               </div>
@@ -244,7 +244,7 @@ How can I make your family's weekly planning smoother today?`;
               <div className="space-y-1 max-w-[80%]">
                 <div className={`p-3.5 rounded-2xl text-xs leading-relaxed border shadow-md transition-all ${
                   isUser 
-                    ? "bg-gradient-to-tr from-[#C85A3C] via-[#BE6A52] to-[#CCA352] text-white border-[#C85A3C]/20 rounded-tr-none font-black" 
+                    ? "bg-gradient-to-tr from-[#FF6B35] via-[#FF8B60] to-[#EAB308] text-white border-[#FF6B35]/20 rounded-tr-none font-black" 
                     : "glass-card text-slate-800 dark:text-slate-100 border-white/20 dark:border-slate-800 rounded-tl-none font-bold"
                 }`}>
                   <div className="markdown-body space-y-2 whitespace-pre-wrap">
@@ -282,7 +282,7 @@ How can I make your family's weekly planning smoother today?`;
             <button
               key={idx}
               onClick={() => sendMessage(prompt)}
-              className="text-[10px] font-black uppercase tracking-wider px-3.5 py-2 glass hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-[#E2D7CC] rounded-xl border border-white/45 dark:border-slate-700/40 transition-all shrink-0 cursor-pointer shadow-md hover:border-[#C85A3C]"
+              className="text-[10px] font-black uppercase tracking-wider px-3.5 py-2 glass hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-[#E2D7CC] rounded-xl border border-white/45 dark:border-slate-700/40 transition-all shrink-0 cursor-pointer shadow-md hover:border-[#FF6B35]"
             >
               {prompt}
             </button>
@@ -303,21 +303,21 @@ How can I make your family's weekly planning smoother today?`;
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder="Ask FamilyChef AI... (e.g. 'How do I cook with red lentils?')"
-            className="flex-1 px-4 py-3 text-xs rounded-xl glass border border-white/40 dark:border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-[#C85A3C] text-slate-800 dark:text-white font-bold"
+            placeholder="Ask BistroChef AI... (e.g. 'How do I cook with red lentils?')"
+            className="flex-1 px-4 py-3 text-xs rounded-xl glass border border-white/40 dark:border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-[#FF6B35] text-slate-800 dark:text-white font-bold"
           />
           <button
             type="submit"
             disabled={!inputText.trim() || loading}
             className="p-3 rounded-xl metal-silver hover:scale-105 disabled:opacity-50 text-slate-700 dark:text-white transition-all cursor-pointer shadow-md flex items-center justify-center shrink-0"
           >
-            <Send className="w-4 h-4 text-[#C85A3C] dark:text-[#E88368]" />
+            <Send className="w-4 h-4 text-[#FF6B35] dark:text-[#FF8B60]" />
           </button>
         </form>
 
         {/* Safety Disclaimer */}
         <div className="mt-3 text-[9px] text-slate-400 text-center flex items-center justify-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#C85A3C]" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[#FF6B35]" />
           <span className="font-black uppercase tracking-widest text-slate-500 dark:text-[#E2D7CC]">Non-medical informational instructions only</span>
         </div>
       </div>

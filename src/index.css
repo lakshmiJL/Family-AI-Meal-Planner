@@ -9,37 +9,40 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Custom styles for high quality UI */
+/* Custom styles for high quality UI with a colorful European Marketplace aesthetic */
 @layer base {
   body {
-    background-color: #FAF6F0; /* Soft warm sand cream */
-    color: #2D221E; /* Rich cacao charcoal */
+    background-color: #FAF8F2; /* Creamy European parchment paper */
+    color: #1F1916; /* Dark espresso bean */
     @apply font-sans transition-colors duration-300 overflow-x-hidden;
   }
 }
 
 .dark body {
-  background-color: #161210; /* Elegant organic espresso */
-  color: #F5EDE3; /* Warm soft cream text */
+  background-color: #0E1116; /* Deep Mediterranean night blue-black */
+  color: #F4F1EA; /* Warm fresh dough cream */
 }
 
-/* Elegant Dot-Matrix Background Backdrop with organic tone dots */
+/* Elegant Multi-Color Dot-Matrix Background with warm Capri Orange and fresh Basil Green tones */
 .cyber-grid {
-  background-size: 24px 24px;
-  background-image: radial-gradient(circle, rgba(168, 142, 125, 0.12) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-image: 
+    radial-gradient(circle at 0px 0px, rgba(255, 107, 53, 0.15) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 16px 16px, rgba(16, 185, 129, 0.12) 1.2px, transparent 1.2px);
 }
 
 .dark .cyber-grid {
-  background-size: 24px 24px;
-  background-image: radial-gradient(circle, rgba(245, 237, 227, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-image: radial-gradient(circle, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
 }
 
-/* Glassmorphism utility classes customized for Boho-chic warmth */
+/* Glassmorphism utility classes customized with rich European culinary pastel gradient tints */
 .glass {
-  background: rgba(254, 253, 251, 0.85);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  border: 1px solid rgba(217, 116, 85, 0.15); /* Terracotta tint border */
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 248, 238, 0.88) 45%, rgba(240, 253, 244, 0.9) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(217, 116, 85, 0.22); /* Warm terracotta border tint */
+  box-shadow: 0 4px 30px rgba(217, 116, 85, 0.04);
 }
 
 .dark .glass {
@@ -47,14 +50,15 @@
   backdrop-filter: blur(24px) saturate(140%);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
   border: 1px solid rgba(245, 237, 227, 0.1);
+  box-shadow: none;
 }
 
 .glass-card {
-  background: rgba(254, 253, 251, 0.7);
-  backdrop-filter: blur(28px) saturate(140%);
-  -webkit-backdrop-filter: blur(28px) saturate(140%);
-  border: 1px solid rgba(217, 116, 85, 0.1);
-  box-shadow: 0 12px 40px 0 rgba(45, 34, 30, 0.05);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(254, 253, 251, 0.72) 40%, rgba(240, 253, 244, 0.78) 100%);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid rgba(217, 116, 85, 0.16);
+  box-shadow: 0 16px 45px 0 rgba(217, 116, 85, 0.07);
 }
 
 .dark .glass-card {
@@ -103,64 +107,64 @@
   color: #E2D7CC;
 }
 
-/* Elegant Modern Premium Palette (Organic Healthy Tones, No Cyberpunk Text Shadows) */
+/* Elegant Modern Premium Palette (European Culinary Colorful Tones, No Cyberpunk Text Shadows) */
 .text-glow-cyan {
-  color: #C85A3C !important; /* Beautiful Rich Terracotta */
+  color: #FF6B35 !important; /* Beautiful Capri Orange */
   text-shadow: none !important;
 }
 
 .dark .text-glow-cyan {
-  color: #E88368 !important; /* Soft Warm Clay */
+  color: #FF8B60 !important; /* Lighter Sunset Capri Orange */
   text-shadow: none !important;
 }
 
 .text-glow-emerald {
-  color: #6C8471 !important; /* Soft Organic Sage Green */
+  color: #15803D !important; /* Tuscan Basil / Olive Green */
   text-shadow: none !important;
 }
 
 .dark .text-glow-emerald {
-  color: #9AB49F !important; /* Pale Sage Green */
+  color: #4ADE80 !important; /* Bright Fresh Basil Green */
   text-shadow: none !important;
 }
 
 .text-glow-indigo {
-  color: #BE6A52 !important; /* Warm Sienna Dusty Clay */
+  color: #0284C7 !important; /* Amalfi Azure Blue */
   text-shadow: none !important;
 }
 
 .dark .text-glow-indigo {
-  color: #E09783 !important; /* Pale Warm Rose-Clay */
+  color: #38BDF8 !important; /* Pastel Riviera Sky Blue */
   text-shadow: none !important;
 }
 
 .text-glow-rose {
-  color: #B24E38 !important; /* Deep Burnt Copper */
+  color: #DC2626 !important; /* Pomodoro Tomato Red */
   text-shadow: none !important;
 }
 
 .dark .text-glow-rose {
-  color: #DF7660 !important; /* Burnt Orange-Clay */
+  color: #F87171 !important; /* Bright Vine Tomato Red */
   text-shadow: none !important;
 }
 
 .text-glow-amber {
-  color: #CCA352 !important; /* Earthy Ochre / Mustard */
+  color: #EAB308 !important; /* Sunny Sicilian Lemon Yellow */
   text-shadow: none !important;
 }
 
 .dark .text-glow-amber {
-  color: #E6C27E !important; /* Creamy Mustard Golden */
+  color: #FACC15 !important; /* Luminous Pasta Yellow */
   text-shadow: none !important;
 }
 
 .text-glow-purple {
-  color: #9C7D6B !important; /* Cocoa / Wood Taupe */
+  color: #7C3AED !important; /* Provence Fig / Lavender Purple */
   text-shadow: none !important;
 }
 
 .dark .text-glow-purple {
-  color: #C6AA98 !important; /* Sandy Taupe */
+  color: #A78BFA !important; /* Soft French Lavender */
   text-shadow: none !important;
 }
 

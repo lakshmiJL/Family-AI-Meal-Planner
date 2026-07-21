@@ -9,8 +9,10 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
-const trophyImg = "/src/assets/images/family_chef_trophy_1783431972493.jpg";
-const questImg = "/src/assets/images/healthy_cooking_quest_1783432011154.jpg";
+// @ts-ignore
+import trophyImg from "../assets/images/family_chef_trophy_1783431972493.jpg";
+// @ts-ignore
+import questImg from "../assets/images/healthy_cooking_quest_1783432011154.jpg";
 
 interface AnalyticsProps {
   familySetup: FamilySetup;
@@ -141,26 +143,26 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
   };
 
   const rewardXp = (amount: number, label: string, e?: React.MouseEvent) => {
-    setXp(prev => {
-      const newXp = prev + amount;
-      localStorage.setItem("chef_xp", newXp.toString());
-      
-      const oldLevel = Math.floor(prev / 500) + 1;
-      const newLevel = Math.floor(newXp / 500) + 1;
-      if (newLevel > oldLevel) {
-        setJustLeveledUp(true);
-        playBeep("levelup");
-        if (onAddNotification) {
-          onAddNotification({
-            title: "🏆 LEVEL UP!",
-            message: `Congratulations! Your family advanced to Level ${newLevel}: ${getRankName(newLevel)}!`,
-            type: "success"
-          });
-        }
-        setTimeout(() => setJustLeveledUp(false), 4500);
+    const oldXp = xp;
+    const newXp = oldXp + amount;
+    
+    setXp(newXp);
+    localStorage.setItem("chef_xp", newXp.toString());
+    
+    const oldLevel = Math.floor(oldXp / 500) + 1;
+    const newLevel = Math.floor(newXp / 500) + 1;
+    if (newLevel > oldLevel) {
+      setJustLeveledUp(true);
+      playBeep("levelup");
+      if (onAddNotification) {
+        onAddNotification({
+          title: "🏆 LEVEL UP!",
+          message: `Congratulations! Your family advanced to Level ${newLevel}: ${getRankName(newLevel)}!`,
+          type: "success"
+        });
       }
-      return newXp;
-    });
+      setTimeout(() => setJustLeveledUp(false), 4500);
+    }
     triggerFloatingXP(label, e);
   };
 
@@ -177,10 +179,16 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
   // State for the Month/Day tracker
   const [trackerLogs, setTrackerLogs] = useState<Record<string, DailyTrackerLog>>({});
   
-  // Default date configuration based on user current local time (2026-07-01)
-  const [currentYear, setCurrentYear] = useState<number>(2026);
-  const [currentMonth, setCurrentMonth] = useState<number>(6); // July (0-indexed, Jan is 0)
-  const [selectedDateKey, setSelectedDateKey] = useState<string>("2026-07-01");
+  // Default date configuration based on user current local time of the device
+  const [currentYear, setCurrentYear] = useState<number>(() => new Date().getFullYear());
+  const [currentMonth, setCurrentMonth] = useState<number>(() => new Date().getMonth());
+  const [selectedDateKey, setSelectedDateKey] = useState<string>(() => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  });
 
   // Sub-tabs inside Day Active Logger: "family" or "members"
   const [loggerTab, setLoggerTab] = useState<"family" | "members">("members");
@@ -204,7 +212,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
 
   // Populate default tracking logs if none exist in localStorage
   useEffect(() => {
-    const stored = localStorage.getItem("family_chef_tracker_logs_2026");
+    const stored = localStorage.getItem("family_chef_tracker_logs");
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
@@ -230,19 +238,18 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
           }
         });
         if (modified) {
-          localStorage.setItem("family_chef_tracker_logs_2026", JSON.stringify(parsed));
+          localStorage.setItem("family_chef_tracker_logs", JSON.stringify(parsed));
         }
         setTrackerLogs(parsed);
       } catch (err) {
         console.error("Error parsing stored tracker logs", err);
-        const initial = generateDefaultLogs(2026, 6, familySetup.members);
-        setTrackerLogs(initial);
-        localStorage.setItem("family_chef_tracker_logs_2026", JSON.stringify(initial));
+        setTrackerLogs({});
+        localStorage.setItem("family_chef_tracker_logs", JSON.stringify({}));
       }
     } else {
-      const initial = generateDefaultLogs(2026, 6, familySetup.members);
-      setTrackerLogs(initial);
-      localStorage.setItem("family_chef_tracker_logs_2026", JSON.stringify(initial));
+      // For a new user, start completely fresh with empty logs so no old/fake data from June 2026 pops up!
+      setTrackerLogs({});
+      localStorage.setItem("family_chef_tracker_logs", JSON.stringify({}));
     }
   }, [familySetup.members]);
 
@@ -653,7 +660,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
     };
 
     setTrackerLogs(updatedLogs);
-    localStorage.setItem("family_chef_tracker_logs_2026", JSON.stringify(updatedLogs));
+    localStorage.setItem("family_chef_tracker_logs", JSON.stringify(updatedLogs));
     
     playBeep("success");
     rewardXp(100, "💾 Day Logs Saved! +100 XP 🎉", e);
@@ -827,7 +834,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
               initial={{ scale: 0.8, y: 50 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.8, y: 50 }}
-              className="bg-gradient-to-b from-amber-500 via-[#C85A3C] to-red-600 rounded-3xl p-8 border-4 border-amber-300 shadow-2xl text-center max-w-sm space-y-4 text-white relative overflow-hidden"
+              className="bg-gradient-to-b from-[#EAB308] via-[#FF6B35] to-[#10B981] rounded-3xl p-8 border-4 border-amber-300 shadow-2xl text-center max-w-sm space-y-4 text-white relative overflow-hidden"
             >
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.2)_0%,transparent_70%)] animate-pulse" />
               <div className="w-24 h-24 bg-amber-400/30 rounded-full blur-xl mx-auto absolute top-4 left-1/2 -translate-x-1/2" />
@@ -855,13 +862,13 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
 
       {/* Title with dual switch control tabs */}
       <div className="glass p-6 rounded-3xl border border-white/35 dark:border-slate-800/60 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-[#C85A3C]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-[#FF6B35]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative">
           <h1 className="text-3xl font-black font-display tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            Nutritional <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C85A3C] via-[#6C8471] to-[#CCA352] font-extrabold">Tracker & Analytics</span>
+            Nutritional <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] font-extrabold">Tracker & Analytics</span>
           </h1>
           <p className="text-xs text-[#4D3D36] dark:text-[#E2D7CC]/95 mt-1.5 font-bold leading-relaxed">
-            Earthy nutritional metrics matched with an active day-by-day and month-by-month family compliance planner.
+            Nutritional metrics matched with an active day-by-day and month-by-month family compliance planner.
           </p>
         </div>
 
@@ -871,7 +878,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
             onClick={() => { playBeep("click"); setActiveSubView("tracker"); }}
             className={`flex-1 md:flex-initial px-4 py-2.5 rounded-xl text-xs font-black tracking-wider uppercase transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeSubView === "tracker" 
-                ? "bg-[#C85A3C] text-white shadow-md" 
+                ? "bg-[#FF6B35] text-white shadow-md" 
                 : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -882,7 +889,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
             onClick={() => { playBeep("click"); setActiveSubView("metrics"); }}
             className={`flex-1 md:flex-initial px-4 py-2.5 rounded-xl text-xs font-black tracking-wider uppercase transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeSubView === "metrics" 
-                ? "bg-[#C85A3C] text-white shadow-md" 
+                ? "bg-[#FF6B35] text-white shadow-md" 
                 : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -916,7 +923,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                 </span>
               </div>
               <div className="space-y-0.5">
-                <span className="text-[10px] uppercase font-black tracking-widest text-[#C85A3C] flex items-center gap-1.5">
+                <span className="text-[10px] uppercase font-black tracking-widest text-[#FF6B35] flex items-center gap-1.5">
                   <Medal className="w-3.5 h-3.5 text-amber-500 animate-spin-slow" />
                   Family Ranking Status
                 </span>
@@ -957,7 +964,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
               <motion.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${levelProgressPercent}%` }}
-                className="h-full bg-gradient-to-r from-amber-400 via-[#C85A3C] to-red-500 rounded-full"
+                className="h-full bg-gradient-to-r from-[#FF6B35] via-[#EAB308] to-[#10B981] rounded-full"
                 transition={{ duration: 1.2, ease: "easeOut" }}
               />
             </div>
@@ -1053,7 +1060,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                 {/* Month Selector Header */}
                 <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800/80 pb-4">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-[#C85A3C] animate-pulse" />
+                    <Calendar className="w-5 h-5 text-[#FF6B35] animate-pulse" />
                     <h2 className="text-lg font-black font-display text-slate-900 dark:text-white uppercase tracking-wider">
                       {monthNames[currentMonth]} {currentYear}
                     </h2>
@@ -1120,7 +1127,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                         className={`aspect-square p-1 rounded-2xl relative flex flex-col justify-between items-center cursor-pointer overflow-hidden transition-all ${
                           cell.isCurrentMonth 
                             ? isSelected 
-                              ? "bg-gradient-to-r from-[#C85A3C]/20 to-[#CCA352]/20 border-2 border-[#C85A3C] ring-2 ring-[#C85A3C]/10"
+                              ? "bg-gradient-to-r from-[#FF6B35]/20 to-[#EAB308]/20 border-2 border-[#FF6B35] ring-2 ring-[#FF6B35]/10"
                               : isLogged
                                 ? "bg-slate-100 dark:bg-slate-900 hover:bg-white/90 dark:hover:bg-slate-800 border border-slate-200/50 dark:border-slate-800/40"
                                 : "bg-white/40 dark:bg-slate-900/30 hover:bg-white/90 dark:hover:bg-slate-900 border border-slate-200/50 dark:border-slate-800/40"
@@ -1129,7 +1136,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                       >
                         {/* Day Number */}
                         <span className={`text-xs font-black font-mono absolute top-1.5 left-2 ${
-                          isSelected ? "text-[#C85A3C]" : "text-slate-600 dark:text-slate-350"
+                          isSelected ? "text-[#FF6B35]" : "text-slate-600 dark:text-slate-350"
                         }`}>
                           {cell.day}
                         </span>
@@ -1207,7 +1214,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                 {/* Date Header Title */}
                 <div className="border-b border-slate-100 dark:border-slate-800/80 pb-3 flex justify-between items-start">
                   <div className="space-y-1">
-                    <span className="text-[9px] uppercase tracking-widest font-black text-[#C85A3C]">Day-wise Active Logger</span>
+                    <span className="text-[9px] uppercase tracking-widest font-black text-[#FF6B35]">Day-wise Active Logger</span>
                     <h3 className="font-extrabold font-display text-slate-900 dark:text-white leading-snug">
                       {formatFriendlyDate(selectedDateKey)}
                     </h3>
@@ -1232,7 +1239,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                     onClick={() => setLoggerTab("members")}
                     className={`flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                       loggerTab === "members" 
-                        ? "bg-white dark:bg-slate-900 text-[#C85A3C] shadow-sm" 
+                        ? "bg-white dark:bg-slate-900 text-[#FF6B35] shadow-sm" 
                         : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                     }`}
                   >
@@ -1244,7 +1251,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                     onClick={() => setLoggerTab("family")}
                     className={`flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                       loggerTab === "family" 
-                        ? "bg-white dark:bg-slate-900 text-[#C85A3C] shadow-sm" 
+                        ? "bg-white dark:bg-slate-900 text-[#FF6B35] shadow-sm" 
                         : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                     }`}
                   >
@@ -1257,7 +1264,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                 <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50/90 to-slate-100/70 dark:from-slate-900/90 dark:to-slate-950/70 border border-slate-200/60 dark:border-slate-800/80 shadow-md space-y-3">
                   <div className="flex justify-between items-center pb-1.5 border-b border-slate-200/50 dark:border-slate-800/65">
                     <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                      <TrendingUp className="w-3.5 h-3.5 text-[#C85A3C]" />
+                      <TrendingUp className="w-3.5 h-3.5 text-[#FF6B35]" />
                       <span>Day Macro & Nutrition Breakdown</span>
                     </span>
                     <span className="text-[9px] font-black uppercase tracking-widest text-[#6C8471] bg-[#6C8471]/10 px-2 py-0.5 rounded-md border border-[#6C8471]/15">
@@ -1320,7 +1327,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
 
                   <div className="flex justify-between items-center text-[8.5px] font-bold text-slate-500 dark:text-slate-400 pt-1">
                     <span>Planned Family Target: {planned.calories * familySetup.members.length} kcal</span>
-                    <span className="text-[#C85A3C] font-extrabold">Fats: {consumed.fat}g / {planned.fat * familySetup.members.length}g</span>
+                    <span className="text-[#FF6B35] font-extrabold">Fats: {consumed.fat}g / {planned.fat * familySetup.members.length}g</span>
                   </div>
                 </div>
 
@@ -1348,12 +1355,12 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                                 onClick={() => setActiveMemberId(member.id)}
                                 className={`px-3 py-2 rounded-2xl border transition-all cursor-pointer flex items-center gap-2 text-left relative overflow-hidden ${
                                   isMemberActive
-                                    ? "bg-gradient-to-r from-[#C85A3C]/10 to-[#CCA352]/10 border-[#C85A3C] ring-1 ring-[#C85A3C]/20"
+                                    ? "bg-gradient-to-r from-[#FF6B35]/10 to-[#EAB308]/10 border-[#FF6B35] ring-1 ring-[#FF6B35]/20"
                                     : "bg-white/45 dark:bg-slate-950/20 border-slate-200/80 dark:border-slate-800 hover:border-slate-400/40"
                                 }`}
                               >
                                 <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
-                                  isMemberActive ? "bg-[#C85A3C] text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-350"
+                                  isMemberActive ? "bg-[#FF6B35] text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-350"
                                 }`}>
                                   {member.name.charAt(0)}
                                 </div>
@@ -1388,7 +1395,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                             {/* Member Header and details */}
                             <div className="flex justify-between items-start border-b border-slate-200/50 dark:border-slate-800/60 pb-2">
                               <div className="space-y-0.5">
-                                <span className="text-[9px] uppercase font-black tracking-widest text-[#C85A3C]">Individual Profile Details</span>
+                                <span className="text-[9px] uppercase font-black tracking-widest text-[#FF6B35]">Individual Profile Details</span>
                                 <h4 className="text-sm font-black text-slate-900 dark:text-white">{member.name} ({member.age} yrs)</h4>
                               </div>
                               
@@ -1410,7 +1417,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                             {/* 1. Meal Consumption Trackers */}
                             <div className="space-y-2.5">
                               <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                                <Utensils className="w-3.5 h-3.5 text-[#C85A3C]" />
+                                <Utensils className="w-3.5 h-3.5 text-[#FF6B35]" />
                                 <span>Meal Consumption ({member.name})</span>
                               </label>
                               
@@ -1603,7 +1610,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                                       onClick={() => updateMemberLogField(member.id, "mood", emoji)}
                                       className={`flex-1 text-xs py-1 rounded-md transition-all ${
                                         mLog.mood === emoji 
-                                          ? "bg-white dark:bg-slate-800 shadow-sm scale-105 border border-[#C85A3C]/10" 
+                                          ? "bg-white dark:bg-slate-800 shadow-sm scale-105 border border-[#FF6B35]/10" 
                                           : "opacity-50 hover:opacity-100"
                                       }`}
                                     >
@@ -1691,14 +1698,13 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                           step="50"
                           value={caloriesInput}
                           onChange={(e) => setCaloriesInput(parseInt(e.target.value))}
-                          className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#C85A3C]"
+                          className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#FF6B35]"
                         />
                       </div>
 
-                      {/* 2. FAMILY MEAL DESCRIPTIONS */}
-                      <div className="space-y-3">
+                      <div className="space-y-2">
                         <label className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                          <Utensils className="w-3.5 h-3.5 text-[#C85A3C]" />
+                          <Utensils className="w-3.5 h-3.5 text-[#FF6B35]" />
                           <span>Household Meals / Custom Recipes</span>
                         </label>
 
@@ -1710,7 +1716,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                               value={breakfastInput}
                               onChange={(e) => setBreakfastInput(e.target.value)}
                               placeholder="E.g. Oatmeal, Toast..."
-                              className="flex-1 p-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#C85A3C] text-slate-800 dark:text-white"
+                              className="flex-1 p-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#FF6B35] text-slate-800 dark:text-white"
                             />
                           </div>
                           <div className="flex items-center gap-2">
@@ -1720,7 +1726,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                               value={lunchInput}
                               onChange={(e) => setLunchInput(e.target.value)}
                               placeholder="E.g. Quinoa Salad..."
-                              className="flex-1 p-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#C85A3C] text-slate-800 dark:text-white"
+                              className="flex-1 p-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#FF6B35] text-slate-800 dark:text-white"
                             />
                           </div>
                           <div className="flex items-center gap-2">
@@ -1730,7 +1736,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                               value={dinnerInput}
                               onChange={(e) => setDinnerInput(e.target.value)}
                               placeholder="E.g. Curry, Roasted Tofu..."
-                              className="flex-1 p-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#C85A3C] text-slate-800 dark:text-white"
+                              className="flex-1 p-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#FF6B35] text-slate-800 dark:text-white"
                             />
                           </div>
                           <div className="flex items-center gap-2">
@@ -1740,7 +1746,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                               value={snackInput}
                               onChange={(e) => setSnackInput(e.target.value)}
                               placeholder="E.g. Apple slices..."
-                              className="flex-1 p-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#C85A3C] text-slate-800 dark:text-white"
+                              className="flex-1 p-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#FF6B35] text-slate-800 dark:text-white"
                             />
                           </div>
                         </div>
@@ -1750,7 +1756,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                           <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                            <Smile className="w-3 h-3 text-[#C85A3C]" />
+                            <Smile className="w-3 h-3 text-[#FF6B35]" />
                             <span>Overall Mood</span>
                           </label>
                           <div className="flex gap-1 bg-slate-100 dark:bg-slate-950/65 p-1 rounded-xl border border-slate-200/50 dark:border-slate-800">
@@ -1761,7 +1767,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                                 onClick={() => setMoodInput(emoji)}
                                 className={`flex-1 text-sm py-1 rounded-md transition-all ${
                                   moodInput === emoji 
-                                    ? "bg-white dark:bg-slate-800 shadow-md scale-110 border border-[#C85A3C]/20" 
+                                    ? "bg-white dark:bg-slate-800 shadow-md scale-110 border border-[#FF6B35]/20" 
                                     : "opacity-50 hover:opacity-100"
                                 }`}
                               >
@@ -1800,7 +1806,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                           onChange={(e) => setNotesInput(e.target.value)}
                           placeholder="Any allergen reactions, child feedback, or substitute ingredients used today?"
                           rows={3}
-                          className="w-full p-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#C85A3C] text-slate-800 dark:text-white placeholder:text-slate-400"
+                          className="w-full p-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-950/20 focus:outline-none focus:ring-1 focus:ring-[#FF6B35] text-slate-800 dark:text-white placeholder:text-slate-400"
                         />
                       </div>
 
@@ -1814,7 +1820,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={(e) => handleSaveDailyLog(e)}
-                  className="w-full py-3 bg-[#C85A3C] hover:bg-[#B24E38] text-white font-black uppercase tracking-widest text-xs rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer border border-white/10"
+                  className="w-full py-3 bg-[#FF6B35] hover:bg-[#E05A27] text-white font-black uppercase tracking-widest text-xs rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer border border-white/10"
                 >
                   <Save className="w-4 h-4" />
                   <span>Save Daily Log</span>
@@ -1843,7 +1849,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
               {Object.entries(macroData).map(([key, data]) => {
                 const percent = Math.min(Math.round((data.current / data.target) * 100), 100);
                 const Icon = data.icon;
-                let glowClass = "text-[#C85A3C]";
+                let glowClass = "text-[#FF6B35]";
                 if (key === "calories") glowClass = "text-orange-500";
                 if (key === "protein") glowClass = "text-indigo-500";
                 if (key === "fat") glowClass = "text-rose-500";
@@ -1890,10 +1896,10 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
               
               {/* Caloric Trend Chart */}
               <div className="glass-card p-6 rounded-3xl border border-white/35 dark:border-slate-800/60 shadow-2xl space-y-6 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[#C85A3C]/5 rounded-full blur-2xl pointer-events-none" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[#FF6B35]/5 rounded-full blur-2xl pointer-events-none" />
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-[#C85A3C] animate-pulse" />
+                    <Calendar className="w-5 h-5 text-[#FF6B35] animate-pulse" />
                     <h3 className="font-extrabold font-display text-slate-900 dark:text-white text-sm uppercase tracking-wider">
                       7-Day Caloric Intake Trend
                     </h3>
@@ -1930,7 +1936,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                     <path 
                       d={pathD} 
                       fill="none" 
-                      className="stroke-[#C85A3C]" 
+                      className="stroke-[#FF6B35]" 
                       strokeWidth="3" 
                       strokeLinecap="round" 
                       strokeLinejoin="round" 
@@ -1943,7 +1949,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                           cx={p.x} 
                           cy={p.y} 
                           r="5" 
-                          className="fill-[#C85A3C] stroke-white dark:stroke-slate-950 hover:r-7 transition-all cursor-pointer" 
+                          className="fill-[#FF6B35] stroke-white dark:stroke-slate-950 hover:r-7 transition-all cursor-pointer" 
                           strokeWidth="2"
                         />
                       </g>
@@ -1965,8 +1971,8 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                     {/* Gradient Definition */}
                     <defs>
                       <linearGradient id="calorie-grad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#C85A3C" />
-                        <stop offset="100%" stopColor="#C85A3C" stopOpacity="0" />
+                        <stop offset="0%" stopColor="#FF6B35" />
+                        <stop offset="100%" stopColor="#FF6B35" stopOpacity="0" />
                       </linearGradient>
                     </defs>
                   </svg>
@@ -1977,7 +1983,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
               <div className="glass-card p-6 rounded-3xl border border-white/35 dark:border-slate-800/60 shadow-2xl space-y-4">
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-2">
-                    <Users className="w-5 h-5 text-[#C85A3C]" />
+                    <Users className="w-5 h-5 text-[#FF6B35]" />
                     <h3 className="font-extrabold font-display text-slate-900 dark:text-white text-sm uppercase tracking-wider">
                       Family Member Health Stats & Compliance Rates
                     </h3>
@@ -2000,7 +2006,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                         {/* Member card title */}
                         <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-850 pb-2">
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-[#C85A3C]/10 text-[#C85A3C] text-xs font-black flex items-center justify-center border border-[#C85A3C]/20">
+                            <div className="w-8 h-8 rounded-full bg-[#FF6B35]/10 text-[#FF6B35] text-xs font-black flex items-center justify-center border border-[#FF6B35]/20">
                               {member.name.charAt(0)}
                             </div>
                             <div>
@@ -2021,7 +2027,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                           <div className="space-y-1">
                             <div className="flex justify-between font-extrabold">
                               <span>Meal Consumed Compliance</span>
-                              <span className="text-[#C85A3C]">{stats.compliance}%</span>
+                              <span className="text-[#FF6B35]">{stats.compliance}%</span>
                             </div>
                             <div className="w-full bg-slate-150 dark:bg-slate-900 h-1.5 rounded-full overflow-hidden">
                               <div 
@@ -2068,8 +2074,8 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
 
               {/* AI Nutritional Summary Card */}
               <div className="p-6 rounded-3xl glass border border-white/35 dark:border-slate-800/60 flex gap-4 shadow-2xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[#C85A3C]/5 rounded-full blur-2xl pointer-events-none" />
-                <div className="p-3 bg-amber-500/10 text-[#C85A3C] rounded-2xl shrink-0 h-fit border border-[#C85A3C]/10">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[#FF6B35]/5 rounded-full blur-2xl pointer-events-none" />
+                <div className="p-3 bg-amber-500/10 text-[#FF6B35] rounded-2xl shrink-0 h-fit border border-[#FF6B35]/10">
                   <Sparkles className="w-5 h-5 animate-spin" style={{ animationDuration: "6s" }} />
                 </div>
                 <div className="space-y-2 text-xs relative z-10">
@@ -2078,7 +2084,7 @@ export default function Analytics({ familySetup, currentPlan, onAddNotification 
                     We've audited your meal setup for the **{familySetup.familyName}**. Red lentil curry and whole grain avocado toast integrations deliver highly robust macronutrient percentages. Fiber targets match toddler standards, while protein ranges satisfy active parental goals perfectly.
                   </p>
                   <div className="flex flex-wrap gap-4 pt-1 text-slate-800 dark:text-slate-300 font-black uppercase tracking-wider text-[10px]">
-                    <span className="text-[#C85A3C]">⚡ Low Sugar optimization active</span>
+                    <span className="text-[#FF6B35]">⚡ Low Sugar optimization active</span>
                     <span className="text-emerald-500">🛡️ Allergen guard running</span>
                   </div>
                 </div>
